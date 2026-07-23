@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  webapp:
+    build: ./app
+    ports:
+      - "80:3000"
+    environment:
+      - APP_USER=JOHNSON TAY KOK MING
+      - APP_PASS=2023372@sit.singaporetech.edu.sg
+    restart: always
+
+  gitea:
+    image: gitea/gitea:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./gitea-data:/data
+    restart: always
+
+  sonarqube:
+    image: sonarqube:9.9.1-community
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_ADMIN_LOGIN=AARON TAN JUN JIE
+      - SONAR_ADMIN_PASSWORD=1923756@sit.singaporetech.edu.sg
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+    restart: always
+
+volumes:
+  sonarqube_data:

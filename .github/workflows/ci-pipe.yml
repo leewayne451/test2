@@ -1,0 +1,71 @@
+name: Continuous Integration & Security Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  # ----------------------------------------------------
+  # JOB 1: Integration Tests, ESLint Security, & UI Tests
+  # ----------------------------------------------------
+  build-test-and-ui:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: './app/package-lock.json'
+
+      - name: Install App Dependencies
+        working-directory: ./app
+        run: npm ci || npm install
+
+      - name: Run ESLint Security Check
+        working-directory: ./app
+        run: npx eslint .
+
+      - name: Start Web Application
+        working-directory: ./app
+        run: |
+          npm start &
+          # Wait until the web server is responsive on port 3000
+          npx wait-on http://127.0.0.1:3000 --timeout 30000
+
+      - name: Integration & Selenium UI Testing
+        working-directory: ./app
+        run: |
+          # Runs your test runner (e.g., Mocha, Jest, or custom Selenium script)
+          npm test
+
+  # ----------------------------------------------------
+  # JOB 2: OWASP Dependency Check (Integrated from your template)
+  # ----------------------------------------------------
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4[cite: 1]
+
+      - name: Run OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main[cite: 1]
+        with:
+          project: "MyWebApp"[cite: 1]
+          path: "."[cite: 1]
+          format: "HTML"[cite: 1]
+          out: "dependency-check-report"[cite: 1]
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}[cite: 1]
+
+      - name: Upload Report
+        uses: actions/upload-artifact@v4[cite: 1]
+        with:
+          name: Dependency-Check-Report[cite: 1]
+          path: dependency-check-report[cite: 1]

@@ -1,0 +1,20 @@
+{
+  "name": "secure-webapp",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "lint": "eslint .",
+    "test": "node test/ui-test.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "chromedriver": "^114.0.0",
+    "eslint": "^8.40.0",
+    "eslint-plugin-security": "^1.7.1",
+    "selenium-webdriver": "^4.10.0",
+    "wait-on": "^7.0.0"
+  }
+}
